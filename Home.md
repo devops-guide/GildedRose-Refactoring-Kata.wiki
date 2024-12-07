@@ -4,7 +4,11 @@
 
 ## 第1步：讲解题目
 
+简单看一下题目
 
+* 与需求没什么关系；
+
+* 面向过程的，而不是面向对象的；
 
 ## 第2步：建立Baseline
 
@@ -133,7 +137,13 @@ for (Item item : items) {
 
 
 
-3. 移动函数
+3. 重构 for 循环
+
+for
+
+
+
+4. 移动函数
 
 当一个函数出现两个`.`的时候通常就是一个坏味道，意味着违反了迪米特法则。意味着这个方法不应该在这个类中。
 
@@ -201,8 +211,110 @@ void testUpdateSulfurasSellIn() {
 
 * 传奇商品
 
+* 传奇商品的边界值，比如小于0，价值是否变化
+
 * 非传奇商品
 
 继续重构，补充已过期商品的测试
 
 * 已过期的商品...
+
+
+
+## 第6步：面向对象重构
+
+每个`Item` 构造函数都要传入很多重复的字符串来证明是什么类型的商品，很容易传错。这个时候应该创建子类。
+
+1. 创建子类
+
+直接在调用的`TextTestFixture`使用的地方 `new Sulfuras` ，📢 注意选择包、类的位置。
+
+
+
+```java
+Item[] items = new Item[] {
+    new Item("+5 Dexterity Vest", 10, 20), //
+    new AgedBrie( 2, 0), //
+    new Item("Elixir of the Mongoose", 5, 7), //
+    new Sulfuras(0, 80), //
+    new Sulfuras( -1, 80),
+    new BackstagePass(15, 20),
+    new BackstagePass(10, 49),
+    new BackstagePass( 5, 49),
+    // this conjured item does not work properly yet
+    new Item("Conjured Mana Cake", 3, 6) };
+
+GildedRose app = new GildedRose(items);
+```
+
+2. 重写父类判断方法
+
+重构子类有什么用呢？ `Item` 中的很多判断商品类型就可以修改了，在默认的 `Item` 中都应该是`false`， 只有在对应子类中是 `true`。 **可以在父类中直接根据提示(option + Enter)重写**。
+
+<img src="https://p.ipic.vip/bc97ff.png" title="" alt="" width="444">
+
+
+
+3. 重写父类判断处，移动到子类
+
+在`Item` 找到最简单的地方，判断传奇商品保质期递减，这个方法可以再子类中重写，并运行测试。
+
+> 💡**为了保证空子类方法不被删掉，我们通常会增加单元测试来保障。在前面我们已经写过单元测试，那么我们把子类的空方法删掉再验证一次。**
+
+```java
+protected void updateSellIn() {
+    if (!isSulfuras()) {
+        sellIn = sellIn - 1;
+    }
+}
+```
+
+to:
+
+```java
+protected void updateSellIn() {
+    sellIn = sellIn - 1;
+}
+```
+
+
+
+4. 使用短路语句来重构 if 条件
+
+在 `updateQualityAfterExpired()` 函数中，来看看 Idea的提示。
+
+![](https://p.ipic.vip/mvmxu6.png)
+
+再用 `return` 整理一下；
+
+```java
+private void updateQualityAfterExpired() {
+    if (isAgedBrie()) {
+        if (quality < 50) {
+            quality = quality + 1;
+        }
+        return ;
+    }
+    if (isBackstage()) {
+        quality = 0;
+        return ;
+    }
+    if (quality > 0) {
+        if (!isSulfuras()) {
+            quality = quality - 1;
+        }
+    }
+}
+```
+
+运行测试。
+
+5.  将逻辑移动到子类
+
+修改类修饰为 protected
+
+
+
+```
+
+```
