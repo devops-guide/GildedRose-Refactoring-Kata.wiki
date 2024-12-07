@@ -100,10 +100,109 @@ public class GildedRoseSafetyNet {
 
 
 
-## 从简单的问题开始入手
+## 第4步：从简单的问题开始入手
 
 很多同学在看到一段代码之后，总会直接陷入细节，会想很多，往往导致施法前摇特别长。但是我们可以从对简单的地方开始入手。
 
-代码中有很多的 `items[i]` ，并且在 for 循环上有一个警告，我们来点一下。
+1. 先从警告开始
 
-![](https://p.ipic.vip/8e7vik.png)
+`GildedRose` 代码中有很多的 `items[i]` ，并且在 for 循环上有一个警告，我们来点一下。
+
+<img src="https://p.ipic.vip/8e7vik.png" title="" alt="" width="431">
+
+
+
+2. 找到重复很多的代码
+
+代码中有很多 `item.name.equals("Backstage passes to a TAFKAL80ETC concert")` 重复的代码
+
+```java
+for (Item item : items) {
+            if (!item.name.equals("Aged Brie")
+                && !item.name.equals("Backstage passes to a TAFKAL80ETC concert")) {
+                if (item.quality > 0) {
+                    if (!item.name.equals("Sulfuras, Hand of Ragnaros")) {
+                        item.quality = item.quality - 1;
+                    }
+                }
+            } else {
+        
+```
+
+我们使用快捷键 `option + cmd+ m` 提取函数，记得重构完后运行测试。
+
+
+
+3. 移动函数
+
+当一个函数出现两个`.`的时候通常就是一个坏味道，意味着违反了迪米特法则。意味着这个方法不应该在这个类中。
+
+```java
+private boolean isBackstage(Item item) {
+    return item.name.equals("Backstage passes to a TAFKAL80ETC concert");
+}
+```
+
+使用快捷键 `F6` 来移动到 `Item` 中。
+
+其他的判断是什么类型商品的代码以此类推，再运行测试。
+
+> 💡重构不是集中一段时间来做代码调整，调整过程程序是不可用的，重构就是如此小步小步的，随时开始、随时停止。如果我今天只有10分钟时间，那么我们就可以用10分钟时间来做一下重构。
+
+
+
+## 第5步：边重构边增加测试
+
+刚刚提到迪米特法则，我们看看这个 `updateQuality` 这里做了什么呢？每过一天就是对商品价值进行刷新，循环中都是对`Item` 进行处理，那么意味着循环中的所有内容可以放到 `Item` 中。
+
+
+
+1. 老规矩 `option + cmd + m` 抽函数，然后再 `F6` 移动到 `Item` 中，运行测试。
+
+```java
+public void updateQuality() {
+   for (Item item : items) {
+       item.passOneDay();
+   }
+}
+```
+
+这回代码清爽多了。
+
+
+
+2. 从最简单的代码开始
+
+这段代码是指，每过一天就更新一下保质期，我们把这部分提取成一个新函数，叫更新保质期；
+
+```java
+if (!isSulfuras()) {
+    sellIn = sellIn - 1;
+}
+```
+
+
+
+3. 将重构出来的函数增加测试
+
+保质期的函数存在一定逻辑，我们为它补充单元测试；
+
+使用 `cmd + n` 创建测试类
+
+```java
+@Test
+void testUpdateSulfurasSellIn() {
+    Item item = new Item("Sulfuras, Hand of Ragnaros", 0, 80);
+    item.passOneDay();
+    assertEquals(0, item.sellIn);
+    assertEquals(80, item.quality);
+}
+```
+
+* 传奇商品
+
+* 非传奇商品
+
+继续重构，补充已过期商品的测试
+
+* 已过期的商品...
