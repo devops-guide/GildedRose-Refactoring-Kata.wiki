@@ -1,7 +1,5 @@
 # Welcome to the GildedRose-Refactoring-Kata 教案部分!
 
-
-
 ## 第1步：讲解题目
 
 简单看一下题目
@@ -16,8 +14,6 @@
 
 使用 `option + cmd + v` 提取变量；
 
-
-
 ```java
 public static void main(String[] args) {
         PrintStream printStream = System.out;
@@ -28,8 +24,6 @@ public static void main(String[] args) {
 ```
 
 2. 将 `System.out` 的内容通过 `ByteArrayOutputSteam()` 流打印出来；
-
-
 
 ```java
 public static void main(String[] args) {
@@ -67,8 +61,6 @@ public static void main(String[] args) {
 ...
 ```
 
-
-
 ## 第3步：创建安全网
 
 1. 复制输出的文本；
@@ -76,8 +68,6 @@ public static void main(String[] args) {
 2. 在 test 目录创建 baseline.txt 文件；
 
 <img src="https://p.ipic.vip/em2ukl.png" title="" alt="" width="368">
-
-
 
 3. 在 test 创建 `GildedRoseSafetyNet` 测试类，编写安全网代码；
 
@@ -98,11 +88,7 @@ public class GildedRoseSafetyNet {
 }
 ```
 
-
-
 运行所有的测试，并尝试修改/删除代码验证安全网是否有效。
-
-
 
 ## 第4步：从简单的问题开始入手
 
@@ -113,8 +99,6 @@ public class GildedRoseSafetyNet {
 `GildedRose` 代码中有很多的 `items[i]` ，并且在 for 循环上有一个警告，我们来点一下。
 
 <img src="https://p.ipic.vip/8e7vik.png" title="" alt="" width="431">
-
-
 
 2. 找到重复很多的代码
 
@@ -130,16 +114,13 @@ for (Item item : items) {
                     }
                 }
             } else {
-        
 ```
 
 我们使用快捷键 `option + cmd+ m` 提取函数，记得重构完后运行测试。
 
-
-
 3. 重构 for 循环
 
-for
+将 for 循环中的代码移动到 `Item` 中。
 
 
 
@@ -159,13 +140,9 @@ private boolean isBackstage(Item item) {
 
 > 💡重构不是集中一段时间来做代码调整，调整过程程序是不可用的，重构就是如此小步小步的，随时开始、随时停止。如果我今天只有10分钟时间，那么我们就可以用10分钟时间来做一下重构。
 
-
-
 ## 第5步：边重构边增加测试
 
 刚刚提到迪米特法则，我们看看这个 `updateQuality` 这里做了什么呢？每过一天就是对商品价值进行刷新，循环中都是对`Item` 进行处理，那么意味着循环中的所有内容可以放到 `Item` 中。
-
-
 
 1. 老规矩 `option + cmd + m` 抽函数，然后再 `F6` 移动到 `Item` 中，运行测试。
 
@@ -179,8 +156,6 @@ public void updateQuality() {
 
 这回代码清爽多了。
 
-
-
 2. 从最简单的代码开始
 
 这段代码是指，每过一天就更新一下保质期，我们把这部分提取成一个新函数，叫更新保质期；
@@ -190,8 +165,6 @@ if (!isSulfuras()) {
     sellIn = sellIn - 1;
 }
 ```
-
-
 
 3. 将重构出来的函数增加测试
 
@@ -219,8 +192,6 @@ void testUpdateSulfurasSellIn() {
 
 * 已过期的商品...
 
-
-
 ## 第6步：面向对象重构
 
 每个`Item` 构造函数都要传入很多重复的字符串来证明是什么类型的商品，很容易传错。这个时候应该创建子类。
@@ -228,8 +199,6 @@ void testUpdateSulfurasSellIn() {
 1. 创建子类
 
 直接在调用的`TextTestFixture`使用的地方 `new Sulfuras` ，📢 注意选择包、类的位置。
-
-
 
 ```java
 Item[] items = new Item[] {
@@ -253,8 +222,6 @@ GildedRose app = new GildedRose(items);
 
 <img src="https://p.ipic.vip/bc97ff.png" title="" alt="" width="444">
 
-
-
 3. 重写父类判断处，移动到子类
 
 在`Item` 找到最简单的地方，判断传奇商品保质期递减，这个方法可以再子类中重写，并运行测试。
@@ -276,8 +243,6 @@ protected void updateSellIn() {
     sellIn = sellIn - 1;
 }
 ```
-
-
 
 4. 使用短路语句来重构 if 条件
 
@@ -309,12 +274,6 @@ private void updateQualityAfterExpired() {
 
 运行测试。
 
-5.  将逻辑移动到子类
+5. 将逻辑移动到子类
 
 修改类修饰为 protected
-
-
-
-```
-
-```
